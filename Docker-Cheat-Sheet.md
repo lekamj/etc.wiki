@@ -5,8 +5,6 @@ Docker Document: https://docs.docker.com
 This is a summary of all my personal commands I find useful with docker
 I've categorized and marked the docker commands as the following.
 
-*are commands that are fundamental
-**are commands which are useful but requires a bit of understanding of docker
 
 ================================
 
@@ -34,7 +32,7 @@ All docker files starts from a base image, and you can apply layers on top with 
 The smaller base image the more instructions you'll need to provide, but the more control you have over the image.
 
 ```sh
-docker build -t <alias> .
+$> docker build -t <alias> .
 ```
 This commands builds the Dockerfile with the current directory as context.
 The context is sometimes required when you need to ADD or COPY a local file during the build cycle.
@@ -42,13 +40,13 @@ The context is sometimes required when you need to ADD or COPY a local file duri
 -t <alias> is optional, but without the alias the image will be generated with the current directory name
 
 ```sh
-docker images
+$> docker images
 ```
 List all the docker images that are locally available on your machine.
 This is related with the `docker run` command, where your docker driver will look for the image locally initially, and if not found try to look for it online.
 
 ```sh
-* docker run -it <imageName> <bash|sh>
+$> docker run -it <imageName> <bash|sh>
 ```
 The simplest command to start the container in shell.
 If the image has bash installed, it would load bash, while sh is the default shell script in most machines.
@@ -58,7 +56,7 @@ NB: Once the image has started it is a container!
 I usually use this command to inspect the final result of a Docker image.
 
 ```sh
-docker rmi <<imageName|imageHash>> 
+$> docker rmi <<imageName|imageHash>> 
 ```
 This command is used to remove a particular image from your machine.
 Docker images are somewhat large (200Mb ~ 500Mb), and piles up pretty quickly.
@@ -66,12 +64,12 @@ Additionally as these are on a separate linux VM(windows/Mac), the usage of disk
 When you're using docker and running out of disk space, suspect your docker images.
 
 ```sh
-** docker rmi $(docker images -q)
+$> docker rmi $(docker images -q)
 ```
 Assuming you have no docker container running, the above script removes all your docker images.
 Although, if there are duplicate images with different alias, the above script will fail, where you'll have run
 ```sh
-docker rmi <ImageName|ImageHash> -f
+$> docker rmi <ImageName|ImageHash> -f
 ```
 
 ================================
