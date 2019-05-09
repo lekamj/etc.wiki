@@ -126,6 +126,8 @@ I mostly use the ~ for
 			- What you usually view in github PRs is a nicer view of PRBranch diff master.
 		git diff <<commit/branchName>> <<fileName>>
 			- You can also narrow down the diff to a particular file.
+		git diff <<commit/branchName>> --stat
+            - Shows a summary (affected files and # of line changes)
 
 *git reset <<commitHash>>
 	This is a command you use to put diffs from commitDiff and HEAD to be staged.
@@ -139,77 +141,176 @@ I mostly use the ~ for
 
 
 **git stash
+	This is used to temporarily store your current diff to a stack within git.
+	It is usually used when one has to switch branches quickly without the necessary commiting, due to a commit is premature.
 	
-	보통쓰임은 개인적으로 아직 commit하기 이르고, 다른 branch로 옮겨야할때 자주 쓴다.
-	
-	- 주석
-		git checkout 부록을 확인하시면 작업중에 다른데로 옮기는데 조심해야하고 너무 남용하면 최신 stash가 무엇인지도 잊을 수 있으니 사용 자제하도록
-	- 추가명령어
-		git stash pop
-			최근에 stash한걸 원상복귀 하고 싶을때 쓰인다, 이것도 stash했을때의 최근 commit이랑 일치하지 않으면 conflict나 안될 수도 있으니 염두해두도록
+	- NB
+		In the explanation of git checkout you'll have to be aware of your diffs whenever you switch branches. Also it's easy to lose track on what you have stashed, so it's ideal to pop shortly right after you're done with the other branch.
+	- Additional commands
+		**git stash pop
+			Pop the recent diff you have stashed. This may raise conflicts if the branch status when you stashed isn't identical when you popped.
 
 *git status
-	현재 작업하고 있을때 더해지거나, 지워지거나, 바뀐 파일들을 나열할때 쓴다
-	가끔씩 untrackedFile들이 있는지 확인하거나 어떠한 파일들을 건드렸는지 확인할때 쓴다
+	This is used to view all the UNTRACKED ADDED MODIFIED files at a given state.
+	Mostly used to view UNTRACKED files
+	
 
 *git add <<filePath>>
-	앞에서 얘기한 untracked file들을 추가를 하고싶을때 쓴다. 개발하는 환경에 따라 자동으로 해주는 소프트웨어들이 있지만 안되면 이 명령어로 현재 branch에 추가해야 그 파일에 diff이나 git 명령어가 사용 가능케된다.
+	This is used when we want git to be aware of a file.
+	As I've stated above, when a new file has been added, git is unaware of it.
+	git add is the command to tell git to track this file.
 	
-	- 추가 명령어
+	- Additional Commands
 		git add -A 
-			현재 작업하고 있는 모든 파일들을 추가로 하고 싶을때 쓴다
+			Add all files to be ADDED. (Excluding files inside .gitignore)
 
-*git commit -am '<<CommitName>>'
-	commit을 등록할때 쓴다. 여기서 -m은 메세지 (commit 이름 등록), -a는 git에서 인식하는(git add 안했으면 인지 못하는) 수정한 모든 파일들 추가로 쓰인다
+**git commit -am 
+    Short for git commit --amend, this is used when I want to append a ADDED state to HEAD. This avoids from creating a separate commit b/c of a silly mistake (i.e. lint-fix or typos). You also have the ability to modify the commit name if you want.
 	
-	- 추가 명령어
-		**git commit --amend
-			이전의 commit 이름을 수정하거나, git add -A 이후에 사용하면 commit이후 추가적으로 맨위에 있는 commit에 넣고 싶을때 쓰인다.
 
 
 ***git cherry-pick <<CommitHash>>
-	어떠한 commit에서 변화된걸 뽑아서 쓰고 싶을때 자주 쓰인다, 어느 branch에 몇가지 코밋을 필요할때 자주 쓰인다
-	안되거나 conflict도 일어날 수 있다
-
-================================
-**3. 제출 할때 쓰는 명렁어**
-================================
-
-*git push origin <<Branch name>>
-	여기서 origin는 github repository 이름이다
-	commit들을 쌓고 이제 제출하고 master (또는 upstream)이랑 비교 하고 싶을때 우선 origin에 올려놓고 Pull Request 만드는 것이다.
-	여기서 Pull Request는 새로운 commit들을 master에 집어 넣고 싶다고 제안하는거다, 코드 검토도 이뤄지고, 모든게 승인되고 수정되면 shipping.
-
-
-*git pull --rebase root master
-	git pull root master도 있지만 기본적으로 --rebase을 사용해야 나중에 master의 commit들이 더 깔끔하게 나열된다
-	git rebase를 간단하게 설명하자면 현재에 있는 branch의 commit들을 root master의 최상위 commit 위에 순서대로 올려 놓는 것이다
+	Largely used when you want to extract a particular commit from another branch.
+	I prefer the git checkout <<fileName>> method, but sometimes I just want the diff of a particular commit to be applied to my current branch.
 	
-	ex.) root master commit들이  a b p q 그리고 현재 branch commit들이 a b d e f 라 가정했을때 commit 순서들이 a b p q d e f 이렇게 나열된다
+***git revert <<commitHash>>
+    Used when I want to revert the changes of a particular commit.
+    This is useful when I want to go back to state while maintaining my history.
+    The usage is a bit tricky, as we want to do a LIFO order while trying to revert to a particular commit.
+    
+****git rebase <<branch>>
+    Used when you want to pluck all your commits out of your current branch
+    and apply your commits one by one on top of <<branch>>
+    This finds the common commit between <<branch>> and HEAD (<<CC>>)
+    Applies all commits of <<branch>> and then take all commits above <<CC>> in HEAD one by one.
+    Similar concept with `git pull --rebase root master` but useful to do them locally.
+    
+    - NB: Until HEAD is complete you're inside a git rebase state until the diff of HEAD has been applied.
+    - NB: I've witnessed/exprienced a lot of the time rebase being not properly applied, resulting a PR with 200 commits most of them being empty or one line changes. This usually occurs when one has several branches on top of each other, and all rebasing from origin master<IOM>(Initial origin master).
+    This results all branches having a different uuid for the same commits (the commit name and diff are the same but the commit hash is different).
+    So when one merges into master, and tries to rebase again, the common commit hash is <IOM> instead of the point where the second branch started off from the first branch.
+    To avoid this nightmare, it's best when you have branches on top of each other to 
+    1. git pull --rebase origin master # on the lowest/oldest branch<OB>
+    2. git checkout <<branchOnTopOB>
+    3. git rebase <OB>
+    
+    This will update the newest branch, with origin/master commits and maintain the common commit from <OB> and <branchOnTopOB>
+    
+    While in rebase state you can always do
+    git rebase --abort
+    When you've realized you've modified the commit incorrectly, and need to start over.
+    
+    
+****git rebase -i <<commitHash>>
+    VERY POWERFUL but takes a while to understand and utilize it fully.
+    This brings up a git editor from HEAD to the particular commit.
+    The order would be the top being the oldest and the bottom to the latest.
+    
+    NB: You will be in a git rebase state once you exit the editor until it has completed the stream (reached HEAD after all modifications).
+    
+    Inside this editor you are allowed to do the following
+    - Delete a commit
+        This can be done by simply removing the commit from the commit history.
+        If there are files where future commits has been affected by this commit, this would cause a conflict.
+        - Used when I remove a commit and then a reverted commit in a PR
+        - Remove unnecessary commits from other people
+        - Start with an initial commit where I modify configs to get the application working locally.
+    - Squash a commit
+        This can be done by replacing pick to s, where it would append all replaced commits to the one above. You can apply them to multiple commits, except the top.
+        - Used when I'm cleaning up a PR where I have a bunch of debug or test commits.
+    - edit a commit
+        This can be done by replacing pick to e,
+        This is used when we want to modify files on the fly.
+        Once exiting the git editor, git will attempt to apply the changes one by one and stop at the commit you've decided to edit.
+        In there you can make the necessary modifications and do an `git add -A` `git rebase --continue`
+        This will modify the commit, and move forward with those changes.
+        - Rarely used, but used to clean up a commit's own diff, which didn't have the intention of being part of.
+        
 
-**4. Conflict에 대해**
-	Cherry-pick, stash pop, 그리고 git pull --rebase root master 할때 같은 파일 같은 줄을 만졌을 경우에 생긴다
 
+================================
+
+**3. Github submission related commands**
+
+================================
+
+*git remote -v
+    Lists out the remote repositories associated.
+    Usually they are github repos and forks.
+
+*git push <remoteRepoName>> <<Branch name>>
+	Command to upload your local branch on the remote repository <<remoteRepoName>>.
+	
+	-Additional commands
+	git push <<remoteRepoName>> <<branchName>> -f
+	    Force push and replace your current branch to remote.
+	    The remote branch will not allow you to push an existing branch if the history has been modified.
+	    With rebasing or ammending the commit history constantly get modified as we are constantly updating the base or modifying an existing commit.
+	    Be cautious with this command, as you'll be replacing the remote branch entirely.
+
+
+***git pull --rebase root master
+	Pull master from remote, and apply the new commits on top.
+	The difference between `git pull root master` and `git pull --rebase root master` is maintaining a cleaner git history. I'll elaborate below why I personally think --rebase is better than regular pull.
+
+	
+================================
+
+**4. Handling with conflicts**
+
+================================
+	Conflicts frequently occurs when one cherry-pick, stash, pop, and git pull --rebase root master
+	The conflicts happens when git does it's best to apply the commit but needs human interaction as commits has touched the same line number of the file.
+	An example is given below:
+```
 ++<<<<<<< 3a55eb2f4f6acb41405c10893cc2744570aa3297
 ++- (BOOL)application:(UIApplication *)app openURL:(NSURL *)url options:(NSDictionary<NSString *,id> *)options
 ++{
-++    
- +    
- +    
+++ Some lines of code   
+ + More code
+ + additional code
  +}
  +
  +#pragma mark
 ++=======
 ++>>>>>>> introduce version2 of CTFBManager and implementation on appdelegate
+```
 
-이런 형식으로 나오는데
-이말은 즉 commit 3a55eb2f4에서는 이줄을 이렇게 수정했고
-올리려는 introduce version2 of CTFBManager and implementation on appdelegate commit은 이렇게 나타났으니
-어느게 결정해달라고 하는 것이다. rebase 중이라면 수정후 
+
+This is interpreted as commit 3a55eb2f4 has modified the commit as above while introduce version2 of CTFBManager and implementation on appdelegate commit has an empty line instead.
+
+If you are in rebase state you will have to apply the fixes
 git add -A
+and
 git rebase --continue
-하고 진행할 것.
 
-rebase 도중에 막히거나 틀리게 했으면 
-git rebase --abort
-하면 rebase하던걸 중단하고 branch를 rebase 진행을 없애고 원상복귀 시킨다.
+================================
+
+**5. why git pull --rebase**
+ 
+================================
+
+The main difference between the --rebase flag and regular pull is that
+`git pull root master`
+
+    creates a gigantic commit to pull in the changes
+
+This mean when I have master commits as a b c q
+and my current branch commits are a b d e f
+When I pull root master the commits are a b d c q e f P<merge commit>
+
+`git pull --rebase root master`
+    
+    stashes all commits not in master and apply them one by one.
+    
+This means when I have master commits as a b c q
+and my current branch commits are a b d e f
+The result after a rebase pull would be a b c q d e f
+
+For regular pulls commits are layed in chronological order when they were created with an additional commit that handles the merge conflict.
+
+This makes it difficult to figure out bugs or reset code history, as the PR commits are shuffled inside master.
+With rebasing you can always ensure that the order of the PR has came in illustrates the commit history.
+
+The downside of --rebase is, that it takes a lot of understanding of git to be applied correctly.
+However, one of the benefits version control is to be easily rolled back, and without rebasing it makes reverting or going back to a certain state difficult.
