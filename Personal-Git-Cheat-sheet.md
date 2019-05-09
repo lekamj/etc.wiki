@@ -8,6 +8,7 @@ I've categorized and marked the git commands as the following.
 ***are commands that are useful only if you have a decent understanding of git.
 
 ================================
+
 0. Prerequisites
 
 ================================
