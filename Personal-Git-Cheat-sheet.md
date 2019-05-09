@@ -16,6 +16,8 @@ I've categorized and marked the git commands as the following.
 Before I explain my common commands, it's required a decent understanding on how the commits works.
 I personally view them as layers/steps which indicate what you did to a particular files. 
 The more consecutive the layers commits are the less conflicts you'll encounter. The conflicts only occur if a single file doesn't understand how to apply the layer. However, we can reshuffle, remove commits easily as long as the modified commits don't modify the same file.
+Additionally, each commits are related to the history of its' stack.
+Therefore, if you do reshuffle commits, the commit uuid will be modified, but the diffs will remain the same.
 
 Be aware that there are couple of stages involving while using the raw git commands. (These are my terminology, please look at the git documents, for clarification). https://git-scm.com/doc
 
@@ -85,39 +87,59 @@ NB: These include deleted files as well.
 	        git checkout patch is a neat feature where you can partially copy over the diffs and decide to apply or unapply.
 	        This is useful when you are cleaning up a branch and only partially select related diffs. This is a feature which requires a bit of practice to get used to, but is neat in a sense where you don't necessary have to take the entire contents of a commit but have a cycle to partially implement.
 
-**git show <<commit=HEAD>>
-	Shows the 
-	
-	- 추가명령어
+**git show <<commit>>
+	Shows the diff status of a particular commit default commit is HEAD (Most recent commit on the current working branch)
+	- Additioanl commands
 		git show <<commitHash>>
-			<<commitHash>> 에서 뭐가 바뀌었는지 볼때 쓰인다
+			<<commitHash>> view what changed in a particular commit.
 
 *git pull --rebase root master
-	밑에서 더 상세히 설명하겠습니다.
+	Will explain further below.
 
 ================================
-**2. 코딩하고 있을때 필요한 명령어**
+
+**2. Commands during development**
+
 ================================
+
+**HEAD
+HEAD is the most recent commit and is by default when you don't specify a branch
+`git checkout <<fileName>>` -> `git checkout HEAD <<fileName>>`
+
+`git show`-> `git show HEAD`
+
+Usually I don't use HEAD but use HEAD with a `~`
+HEAD~1 or <<commit>>~1 means I want one commit before
+I mostly use the ~ for 
+`git show HEAD~2 # view a commit 2 commits before`
+ or 
+ `git checkout HEAD~1 <<fileName>> # fetch the file from the commit before` 
+
 
 *git diff
-	최신 commit이랑 commit하기 이전에 차이점을 보여줄때 쓰여진다 설정에 따라 다르겠지만 초록색은 현재 작업하면서 입력한 코드들, 빨간색은 지운 코드들을 나타낸다 
-	- 추가명령어
-		commit끼리도 가능하다 git document이나 google참조
-
+	This commonly used to compare what I've changed since HEAD.
+	NB: Un-staged files won't be visible, so it's a good practice to use `git status` when you are aware that new files has been added.
+	
+	- Additional commands
+		git diff <<commit/branchName>> 
+			- Used to view the diff between HEAD to a particular commit or branch
+			- What you usually view in github PRs is a nicer view of PRBranch diff master.
+		git diff <<commit/branchName>> <<fileName>>
+			- You can also narrow down the diff to a particular file.
 
 *git reset <<commitHash>>
-	현재 바뀐거 유지하고 가장위에 있는 commit을 바꾸고 싶을때 쓰인다
-	git reset 하고 바뀐 diff나 status를 볼때 유용하다
+	This is a command you use to put diffs from commitDiff and HEAD to be staged.
+	This is useful when restting ADDED stages to STAGED.
 	
-	- 추가명령어
+	- Additional commands
 		*git reset --hard
-			현재 작업한걸 초기화 시키고 가장위 commit으로 돌아가고 싶을때 쓴다
-		**git reset <<commitHash>> --hard 
-			commitHash로 초기화 싶을때 쓰인다
+			When you want to completely reset back to HEAD. (all your progress will be lost!)
+		***git reset <<commitHash>> --hard 
+			When you want to modify your git tree as the particular commit (and its' past).
 
 
 **git stash
-	현재 작업하고 있는 diff를 일시적으로 저장할때 쓰는 명령어
+	
 	보통쓰임은 개인적으로 아직 commit하기 이르고, 다른 branch로 옮겨야할때 자주 쓴다.
 	
 	- 주석
