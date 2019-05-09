@@ -45,11 +45,13 @@ NB: These include deleted files as well.
 **git <aliased>
     I have my local machine ~/.gitconfig asign an alias for `lg` as the following
     This enables me to list a better version of the git commit history
-    ```sh
+    
+```
     [alias]
 	lg = log --color --graph --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset' --abbrev-commit
   open = "!f() { git remote -v | grep $1 | grep fetch | { read x; echo ${x/*github.com://}; } | { read x; echo ${x/.git*//}; } | { read x; open https://www.github.com$x;} }; f"
-    ```
+```
+
 
 *git branch
 	Command to check which branch you're currently on as well as other branches you have locally.
