@@ -297,17 +297,21 @@ The main difference between the --rebase flag and regular pull is that
 
     creates a gigantic commit to pull in the changes
 
-This mean when I have master commits as a b c q
-and my current branch commits are a b d e f
-When I pull root master the commits are a b d c q e f P<merge commit>
+This mean when I have master commits as `a b c q`
+
+and my current branch commits are `a b d e f`
+
+When I pull root master the commits are `a b d c q e f P<merge commit>`
 
 `git pull --rebase root master`
     
     stashes all commits not in master and apply them one by one.
     
-This means when I have master commits as a b c q
-and my current branch commits are a b d e f
-The result after a rebase pull would be a b c q d e f
+This means when I have master commits as `a b c q`
+
+and my current branch commits are `a b d e f`
+
+The result after a rebase pull would be `a b c q d e f`
 
 For regular pulls commits are layed in chronological order when they were created with an additional commit that handles the merge conflict.
 
